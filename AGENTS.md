@@ -16,6 +16,17 @@ mise exec -- zizmor --collect=workflows,actions,dependabot --strict-collection .
 
 Module path is `github.com/stackvista/suse-observability-migration-controller`. Imports use three groups: standard library, external, internal.
 
+See README.md for the pass, the desired-spec contract and RBAC. The chart side lives in `helm-charts-internal`.
+
+## Layout
+
+- `internal/controller`: the pass, Lease, readiness latch and health endpoints. New migrations are `Step`s (pre- or post-ready) and must be safe to re-run.
+- `internal/statefulsets`: the iteration-1 step (restore lock, ownership, resize, apply, rollout). `Handover` is the seam for taking over Helm- or Argo-created StatefulSets.
+- `internal/apply`: server-side apply and its ownership rules.
+- `internal/resize` and `plan`, `preflight`, `execute`, `state`, `storageclass`, `lease`, `events`, `live`, `testutil`: the PVC resize, reused from pvc-resizer.
+
+Tests use the client-go fake clientset, which models server-side apply field managers and conflicts.
+
 ## CI and images
 
 - `migration-controller.yml` follows workload-observer: build and tests, govulncheck, golangci-lint, go-licenses, Zizmor, then an amd64 image build with a smoke test and the image-pipeline scan. `Required CI gate` fails unless every validation job succeeded.
