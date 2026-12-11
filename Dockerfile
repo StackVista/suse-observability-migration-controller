@@ -7,6 +7,7 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY cmd ./cmd
+COPY internal ./internal
 RUN go build -trimpath -ldflags="-w -X main.version=${VERSION}" -o /migration-controller ./cmd/migration-controller
 
 FROM ${BASE_IMAGE}
