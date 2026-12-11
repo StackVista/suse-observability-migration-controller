@@ -1,0 +1,96 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>StackVista/renovate-config#v1.3.0",
+    "github>StackVista/renovate-config:go#v1.3.0",
+    "github>StackVista/renovate-config:docker#v1.3.0"
+  ],
+  "osvVulnerabilityAlerts": true,
+  "minimumReleaseAge": "7 days",
+  "prConcurrentLimit": 0,
+  "rebaseWhen": "conflicted",
+  "packageRules": [
+    {
+      "description": "Keep CI tools separate from action updates",
+      "matchManagers": ["github-actions", "custom.regex"],
+      "groupName": null,
+      "groupSlug": null
+    },
+    {
+      "description": "Automerge compatible GitHub Actions separately from CI tools",
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["action"],
+      "matchPackageNames": ["!StackVista/renovate-config"],
+      "matchUpdateTypes": ["patch", "minor", "digest", "pin", "pinDigest"],
+      "groupName": "GitHub Actions",
+      "groupSlug": "github-actions",
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": true,
+      "rebaseWhen": "behind-base-branch"
+    },
+    {
+      "description": "Review CI tool updates separately from action references",
+      "matchManagers": ["github-actions", "custom.regex"],
+      "matchPackageNames": [
+        "github.com/golangci/golangci-lint/v2",
+        "github.com/google/go-licenses/v2",
+        "golang.org/x/vuln"
+      ],
+      "matchUpdateTypes": ["patch", "minor", "digest", "pin", "pinDigest"],
+      "groupName": "CI tools",
+      "groupSlug": "ci-tools",
+      "automerge": false,
+      "rebaseWhen": "conflicted"
+    },
+    {
+      "description": "Review major migrations after compatible updates",
+      "matchUpdateTypes": ["major"],
+      "labels": ["dependencies/major"],
+      "addLabels": ["dependencies/major"],
+      "groupName": null,
+      "groupSlug": null,
+      "automerge": false,
+      "rebaseWhen": "conflicted",
+      "prPriority": -1
+    },
+    {
+      "description": "Group Kubernetes modules with their coupled dependencies",
+      "matchManagers": ["gomod"],
+      "matchDepTypes": ["require", "indirect", "replace"],
+      "matchPackageNames": ["k8s.io/**", "sigs.k8s.io/**"],
+      "matchUpdateTypes": ["patch", "minor", "major"],
+      "groupName": "Kubernetes Go modules",
+      "groupSlug": "kubernetes-go-modules"
+    },
+    {
+      "description": "Review Kubernetes module minors for API compatibility",
+      "matchManagers": ["gomod"],
+      "matchDepTypes": ["require", "indirect", "replace"],
+      "matchPackageNames": ["k8s.io/**", "sigs.k8s.io/**"],
+      "matchUpdateTypes": ["minor"],
+      "automerge": false,
+      "rebaseWhen": "conflicted"
+    },
+    {
+      "description": "Prioritize patch updates before minors and major migrations",
+      "matchUpdateTypes": ["patch"],
+      "prPriority": 10
+    },
+    {
+      "description": "Apply known vulnerability fixes without a release delay",
+      "matchJsonata": ["isVulnerabilityAlert = true or $exists(vulnerabilityFixVersion)"],
+      "minimumReleaseAge": null,
+      "prPriority": 20
+    },
+    {
+      "matchManagers": ["renovate-config", "github-actions"],
+      "matchPackageNames": ["StackVista/renovate-config"],
+      "groupName": "Renovate configuration",
+      "groupSlug": "renovate-config",
+      "separateMajorMinor": false,
+      "separateMinorPatch": false,
+      "automerge": false
+    }
+  ]
+}
